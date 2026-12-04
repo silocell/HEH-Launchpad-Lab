@@ -1,6 +1,6 @@
 # HWL Systems status page
 
-**lab.civilinitiatives.org** shows, live, whether the Launchpad, Chausima Mail, the Suite, Search and AI are working.
+**status.civilinitiatives.org** (was lab.civilinitiatives.org) shows, live, whether the Launchpad, Chausima Mail, the Suite, Search and AI are working.
 
 - It asks the server's public health page (`https://hehs-live.duckdns.org/hwl-admin/health`), which only says
   *up / partly / down / asleep / lockdown / restarting* for each part, with no names, versions or users.
