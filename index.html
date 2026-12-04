@@ -95,7 +95,7 @@ footer a{color:inherit}
     </section>
     <div style="display:grid;gap:16px;align-content:start">
       <section class="card">
-        <h3 id="ttTitle">Tonight's timetable (UK time)</h3>
+        <h3 id="ttTitle">Tonight's timetable (UTC)</h3>
         <ul class="tt" id="tt"></ul>
         <p class="note">The server sleeps at night to do its maintenance and backups. During sleep the Launchpad shows a sleeping screen; Mail keeps your new emails and delivers them at 6 am.</p>
       </section>
@@ -128,7 +128,7 @@ function timed(url, opts, ms){
   return fetch(url, opts).then(function(r){ clearTimeout(t); return r; }, function(e){ clearTimeout(t); throw e; });
 }
 /* ---------- the night timetable (same rules as the server's sleep mode) ---------- */
-function ukParts(d){ var p = {}; new Intl.DateTimeFormat("en-GB", { timeZone:"Europe/London", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hour12:false, weekday:"short" })
+function ukParts(d){ var p = {}; new Intl.DateTimeFormat("en-GB", { timeZone:"UTC", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hour12:false, weekday:"short" })
   .formatToParts(d || new Date()).forEach(function(x){ p[x.type] = x.value; }); return p; }
 function iso(t){ return new Date(t).toISOString().slice(0, 10); }
 function holiday(t){ var d = iso(t); for (var i = 0; i < HOLS.length; i++) if (d >= HOLS[i][0] && d <= HOLS[i][1]) return true; return false; }
@@ -147,7 +147,7 @@ function timetable(){
 }
 function drawTimetable(){
   var t = timetable(), ul = $("tt"); ul.textContent = "";
-  $("ttTitle").textContent = (t.late ? "Tonight's timetable - weekend / holiday" : "Tonight's timetable - school night") + " (UK time)";
+  $("ttTitle").textContent = (t.late ? "Tonight's timetable - weekend / holiday" : "Tonight's timetable - school night") + " (UTC)";
   t.rows.forEach(function(r, i){ var li = el("li", i === t.now ? "now" : ""); li.appendChild(el("span", null, r[0])); li.appendChild(el("span", null, r[1])); ul.appendChild(li); });
   return t;
 }
@@ -190,7 +190,7 @@ function check(){
       sub = t.phase === "sleep" ? "It's night time, so the server may be asleep or restarting. It's back by 6 am." : "Sign-in, AI, Mail and the Suite may not work. If you're on a school computer, the school's web filter might be blocking the check."; }
     else if (h.lock) { cls = "down"; icon = "🔒"; title = "Lockdown is on"; sub = h.msg || "The Launchpad is closed for safety. It will be back soon."; }
     else if (h.restarting) { cls = "warn"; icon = "↻"; title = "Restarting"; sub = "The server is restarting. This usually takes a few minutes."; }
-    else if (h.phase === "sleep" || h.phase === "deep") { cls = "sleep"; icon = "☾"; title = "Asleep for the night"; sub = "The Launchpad sleeps at night while the server does its maintenance. Back at 6 am (UK time)."; }
+    else if (h.phase === "sleep" || h.phase === "deep") { cls = "sleep"; icon = "☾"; title = "Asleep for the night"; sub = "The Launchpad sleeps at night while the server does its maintenance. Back at 06:00 UTC."; }
     else if (closed) { cls = "warn"; icon = "🛠"; title = "Under maintenance"; sub = st.message || "The Launchpad is being worked on. It'll be back shortly."; }
     else if (states.some(function(s){ return s === "down" || s === "partly" || s === "unknown"; }) || x[2] === "down" || x[3] === "down") {
       cls = "warn"; icon = "!"; title = "Some things aren't working"; sub = "Everything else is fine. See the list below."; }
