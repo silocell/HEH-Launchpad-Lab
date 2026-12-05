@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API test · HWL Systems</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../favicon.png">
+<style>
+:root{--bg:#eef2f8;--bg2:#dfe6f3;--ink:#0f172a;--soft:#526079;--card:#fff;--line:#dbe2ee;--blue:#1f4fd8;--ok:#17834a;--bad:#b4341f;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--bg2:#141b33;--ink:#e7ecf7;--soft:#97a3bd;--card:#151c33;--line:#26304f;--blue:#7b9bff;--ok:#5fd394;--bad:#f08a75;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,var(--bg2),transparent 60%),var(--bg);color:var(--ink);font:16px/1.5 var(--font);min-height:100%}
+[hidden]{display:none!important}
+main{max-width:860px;margin:0 auto;padding:26px 16px 50px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+header a{color:var(--soft);font-size:.9rem}
+h1{margin:0;font-size:1.7rem}
+.sub{color:var(--soft);margin:2px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:0 0 14px}
+h2{margin:0 0 4px;font-size:1.1rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input,textarea{flex:1;min-width:0}
+textarea{width:100%;min-height:70px;resize:vertical}
+button{font:600 .95rem var(--font);border-radius:10px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;min-height:44px;padding:0 16px;cursor:pointer}
+button.ghost{background:transparent;color:var(--blue)}
+button:disabled{opacity:.55;cursor:default}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+nav button{background:var(--card);color:var(--ink);border-color:var(--line)}
+nav button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:99px;padding:1px 8px;background:var(--bg);color:var(--soft);vertical-align:middle;margin-left:6px}
+.out{margin-top:12px}
+.res{border-top:1px solid var(--line);padding:10px 0}
+.res a{color:var(--blue);font-weight:600;text-decoration:none}
+.res small{display:block;color:var(--soft);word-break:break-all}
+.msg{padding:10px 12px;border-radius:12px;margin:8px 0;white-space:pre-wrap}
+.me{background:var(--bg)}
+.ai{border:1px solid var(--line)}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--soft);font-size:.88rem}
+pre{font:.82rem/1.45 var(--mono);background:var(--bg);border-radius:10px;padding:10px 12px;overflow:auto;max-height:340px;white-space:pre-wrap;word-break:break-word;margin:6px 0 0}
+.keybar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.keybar b{font-family:var(--mono);font-size:.9rem}
+.small{font-size:.86rem;color:var(--soft)}
+footer{text-align:center;color:var(--soft);font-size:.85rem;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>API test</h1><p class="sub">Try the HWL Systems API right here.</p></div>
+    <a href="../">← Status</a>
+  </header>
+
+  <section class="card">
+    <div class="keybar">
+      <span>Key: <b id="keyName">built-in demo key</b></span>
+      <button class="ghost" type="button" id="keyEdit">Use my key</button>
+      <button class="ghost" type="button" id="keyForget" hidden>Back to the demo key</button>
+    </div>
+    <div class="row" id="keyForm" hidden>
+      <input id="keyIn" placeholder="hwl_…" autocomplete="off" spellcheck="false" aria-label="Your API key">
+      <button type="button" id="keySave">Save on this device</button>
+    </div>
+    <p class="small" id="keyNote" style="margin:8px 0 0">The demo key tries Search, Web and the safety check (a few tries a day each). Launchpad AI and Remix need your own key from <a href="https://auth.chausima.com/apikeys/" style="color:var(--blue)">auth.chausima.com/apikeys</a>.</p>
+  </section>
+
+  <nav id="tabs" aria-label="Services">
+    <button type="button" data-t="search" aria-pressed="true">Search</button>
+    <button type="button" data-t="web">Web</button>
+    <button type="button" data-t="check">Safety check</button>
+    <button type="button" data-t="ai">Launchpad AI</button>
+    <button type="button" data-t="remix">Remix</button>
+    <button type="button" data-t="me">My key</button>
+  </nav>
+
+  <section class="card" data-p="search">
+    <h2>HWL Search <span class="tag">GET /api/v1/search</span></h2>
+    <form class="row" id="fSearch"><input id="q" placeholder="Search for… e.g. volcanoes" required><button>Search</button></form>
+    <div class="out" id="oSearch"></div>
+  </section>
+
+  <section class="card" data-p="web" hidden>
+    <h2>Read a web page <span class="tag">POST /api/v1/web</span></h2>
+    <form class="row" id="fWeb"><input id="wUrl" type="url" placeholder="https://www.bbc.co.uk/bitesize" required><button>Read</button></form>
+    <div class="out" id="oWeb"></div>
+  </section>
+
+  <section class="card" data-p="check" hidden>
+    <h2>Safety check <span class="tag">POST /api/v1/linkcheck</span></h2>
+    <form class="row" id="fCheck"><input id="cUrl" type="url" placeholder="https://…" required><button>Check</button></form>
+    <div class="out" id="oCheck"></div>
+  </section>
+
+  <section class="card" data-p="ai" hidden>
+    <h2>Launchpad AI <span class="tag">POST /api/v1/ai/chat</span></h2>
+    <p class="small" style="margin:0">Needs your own Launchpad key. The chat also shows in your Launchpad AI.</p>
+    <div id="chat" class="out"></div>
+    <form id="fAi"><textarea id="aiIn" placeholder="Ask something…" required></textarea>
+      <div class="row" style="margin-top:6px"><button>Send</button><button class="ghost" type="button" id="aiNew">New chat</button></div></form>
+    <div class="out" id="oAi"></div>
+  </section>
+
+  <section class="card" data-p="remix" hidden>
+    <h2>Remix <span class="tag">POST /api/v1/remix/start</span></h2>
+    <p class="small" style="margin:0">Needs your own Launchpad key. Uses one of your Remix goes for the day.</p>
+    <form id="fRemix">
+      <div class="row"><select id="rMode" aria-label="What to do"><option value="make">Make from an idea</option><option value="site">Rebuild a website</option></select>
+        <input id="rUrl" type="url" placeholder="https://… (for Rebuild a website)" hidden></div>
+      <textarea id="rReq" placeholder="What should it make? e.g. A quiz about the solar system" required style="margin-top:10px"></textarea>
+      <div class="row"><button>Start</button></div>
+    </form>
+    <div class="out" id="oRemix"></div>
+  </section>
+
+  <section class="card" data-p="me" hidden>
+    <h2>My key <span class="tag">GET /api/v1/me</span></h2>
+    <div class="row" style="margin-top:6px"><button type="button" id="meGo">Show</button></div>
+    <div class="out" id="oMe"></div>
+  </section>
+
+  <footer>Developed by Chausima, HWL Systems · <a href="https://auth.chausima.com/api/" style="color:inherit">API list</a></footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var API = "https://auth.chausima.com/api";
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function store(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  /* the key: the built-in demo key, or the visitor's own (kept only in this browser) */
+  var mine = read("hwl.apikey");
+  function key() { return mine || "demo"; }
+  function drawKey() {
+    $("keyName").textContent = mine ? mine.slice(0, 10) + "… (yours, saved on this device)" : "built-in demo key";
+    $("keyForget").hidden = !mine; $("keyEdit").textContent = mine ? "Change key" : "Use my key";
+  }
+  $("keyEdit").onclick = function () { $("keyForm").hidden = !$("keyForm").hidden; if (!$("keyForm").hidden) $("keyIn").focus(); };
+  $("keySave").onclick = function () {
+    var v = $("keyIn").value.trim();
+    if (!/^hwl_[A-Za-z0-9_-]{20,}$/.test(v)) { $("keyIn").focus(); return; }
+    mine = v; store("hwl.apikey", v); $("keyIn").value = ""; $("keyForm").hidden = true; drawKey();
+  };
+  $("keyForget").onclick = function () { mine = null; store("hwl.apikey", null); drawKey(); };
+  drawKey();
+
+  /* tabs */
+  $("tabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-t]"); if (!b) return;
+    [].forEach.call($("tabs").children, function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    document.querySelectorAll("[data-p]").forEach(function (p) { p.hidden = p.dataset.p !== b.dataset.t; });
+  });
+
+  /* one call, with what was sent and what came back */
+  function call(method, path, body) {
+    var t0 = Date.now();
+    var opts = { method: method, headers: { Authorization: "Bearer " + key() } };
+    if (body) { opts.headers["content-type"] = "application/json"; opts.body = JSON.stringify(body); }
+    return fetch(API + path, opts).then(function (r) {
+      return r.json().catch(function () { return { error: "The API didn't send JSON back." }; }).then(function (j) { return { status: r.status, ok: r.ok && !j.error, json: j, ms: Date.now() - t0 }; });
+    }, function () { return { status: 0, ok: false, json: { error: "Can't reach the API. Check your connection." }, ms: Date.now() - t0 }; });
+  }
+  function raw(method, path, body, r) {
+    return '<details><summary>' + esc(method + " " + path) + " → " + esc(r.status || "no answer") + " · " + r.ms + ' ms</summary><pre>' +
+      esc((body ? "Sent: " + JSON.stringify(body, null, 2) + "\n\n" : "") + "Got: " + JSON.stringify(r.json, null, 2)) + "</pre></details>";
+  }
+  function err(r) { return '<p class="bad">' + esc(r.json.error || "Something went wrong.") + "</p>"; }
+  function busy(form, on) { var b = form.querySelector("button"); if (b) b.disabled = on; }
+
+  $("fSearch").onsubmit = function (e) {
+    e.preventDefault(); var f = this, q = $("q").value.trim(), path = "/v1/search?q=" + encodeURIComponent(q) + "&n=10";
+    busy(f, true); $("oSearch").innerHTML = '<p class="small">Searching…</p>';
+    call("GET", path).then(function (r) {
+      busy(f, false);
+      var h = r.ok ? '<p class="small">' + esc(Number(r.json.total).toLocaleString("en-GB")) + " results</p>" + (r.json.results.map(function (x) {
+        return '<div class="res"><a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.title || x.url) + "</a><small>" + esc(x.url) + "</small>" + esc(x.snippet) + "</div>";
+      }).join("") || '<p class="small">Nothing found.</p>') : err(r);
+      $("oSearch").innerHTML = h + raw("GET", path, null, r);
+    });
+  };
+
+  $("fWeb").onsubmit = function (e) {
+    e.preventDefault(); var f = this, body = { url: $("wUrl").value.trim() };
+    busy(f, true); $("oWeb").innerHTML = '<p class="small">Checking and reading…</p>';
+    call("POST", "/v1/web", body).then(function (r) {
+      busy(f, false);
+      var h = r.ok ? "<h2>" + esc(r.json.title || "(no title)") + "</h2>" + (r.json.description ? '<p class="small">' + esc(r.json.description) + "</p>" : "") +
+        '<pre style="max-height:260px">' + esc(r.json.text.slice(0, 3000)) + (r.json.text.length > 3000 || r.json.cut ? "\n…" : "") + "</pre>" : err(r);
+      $("oWeb").innerHTML = h + raw("POST", "/v1/web", body, r);
+    });
+  };
+
+  $("fCheck").onsubmit = function (e) {
+    e.preventDefault(); var f = this, body = { url: $("cUrl").value.trim() };
+    busy(f, true); $("oCheck").innerHTML = '<p class="small">Checking…</p>';
+    call("POST", "/v1/linkcheck", body).then(function (r) {
+      busy(f, false);
+      var h = r.ok ? (r.json.ok ? '<p class="good">✓ OK for school</p>' : '<p class="bad">✗ Not OK: ' + esc(r.json.reason || "") + "</p>") : err(r);
+      $("oCheck").innerHTML = h + raw("POST", "/v1/linkcheck", body, r);
+    });
+  };
+
+  var thread = null;
+  function bubble(cls, text) { var d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text; $("chat").appendChild(d); return d; }
+  $("aiNew").onclick = function () { thread = null; $("chat").textContent = ""; $("oAi").textContent = ""; };
+  $("fAi").onsubmit = function (e) {
+    e.preventDefault(); var f = this, text = $("aiIn").value.trim(); if (!text) return;
+    var body = { message: text }; if (thread) body.thread = thread;
+    bubble("me", text); $("aiIn").value = ""; var wait = bubble("ai", "Thinking…"); busy(f, true);
+    call("POST", "/v1/ai/chat", body).then(function (r) {
+      busy(f, false);
+      if (r.ok) { thread = r.json.thread || thread; wait.textContent = (r.json.reply || "") + (r.json.by ? "\n— " + r.json.by : ""); }
+      else { wait.remove(); }
+      $("oAi").innerHTML = (r.ok ? "" : err(r)) + raw("POST", "/v1/ai/chat", body, r);
+    });
+  };
+
+  $("rMode").onchange = function () { $("rUrl").hidden = this.value !== "site"; $("rUrl").required = this.value === "site"; };
+  var poll = null;
+  $("fRemix").onsubmit = function (e) {
+    e.preventDefault(); var f = this, body = { mode: $("rMode").value, request: $("rReq").value.trim() };
+    if (body.mode === "site") body.url = $("rUrl").value.trim();
+    busy(f, true); clearTimeout(poll); $("oRemix").innerHTML = '<p class="small">Starting…</p>';
+    call("POST", "/v1/remix/start", body).then(function (r) {
+      busy(f, false);
+      if (!r.ok) { $("oRemix").innerHTML = err(r) + raw("POST", "/v1/remix/start", body, r); return; }
+      var id = r.json.id || r.json.job || (r.json.job && r.json.job.id);
+      $("oRemix").innerHTML = '<p class="good">Started.</p>' + raw("POST", "/v1/remix/start", body, r) + '<div id="rJob"></div>';
+      if (id) (function check() {
+        call("GET", "/v1/remix/job/" + encodeURIComponent(id)).then(function (j) {
+          var st = j.json.state || j.json.status || "", done = /done|failed|blocked/.test(st);
+          $("rJob").innerHTML = '<p class="small">Job ' + esc(id) + ": <b>" + esc(st || "?") + "</b>" + (done ? "" : " (checking every 10 seconds)") + "</p>" + raw("GET", "/v1/remix/job/" + id, null, j);
+          if (j.ok && !done) poll = setTimeout(check, 10000);
+        });
+      })();
+    });
+  };
+
+  $("meGo").onclick = function () {
+    var b = this; b.disabled = true;
+    call("GET", "/v1/me").then(function (r) {
+      b.disabled = false;
+      var h = r.ok ? "<p><b>" + esc(r.json.name) + "</b> · " + esc(r.json.tier) + " · " + esc(Number(r.json.today).toLocaleString("en-GB")) +
+        (r.json.limit ? " of " + esc(Number(r.json.limit).toLocaleString("en-GB")) : "") + " calls today</p><p class=\"small\">Can use: " + esc((r.json.services || []).join(", ")) + "</p>" : err(r);
+      $("oMe").innerHTML = h + raw("GET", "/v1/me", null, r);
+    });
+  };
+})();
+</script>
+</body>
+</html>
