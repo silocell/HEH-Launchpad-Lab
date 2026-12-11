@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Status · HWL Systems</title>
 <meta name="description" content="Is the Launchpad, Chausima Mail or the Suite working right now? Live status from HWL Systems.">
-<meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#eef2f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C0F1F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EDEFF9" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/png" href="/favicon.png">
 <style>
 :root{
-  --bg:#eef2f8; --bg2:#dfe6f3; --ink:#0f172a; --soft:#526079; --glass:rgba(255,255,255,.62); --edge:rgba(255,255,255,.8);
+  --bg:#EDEFF9; --bg2:#DFE1F3; --ink:#101329; --soft:#424C89; --glass:rgba(255,255,255,.62); --edge:rgba(255,255,255,.8);
   --line:rgba(15,23,42,.08); --shadow:0 10px 40px rgba(15,23,42,.10);
-  --up:#16a34a; --upbg:rgba(22,163,74,.12); --warn:#d97706; --warnbg:rgba(217,119,6,.13);
-  --down:#dc2626; --downbg:rgba(220,38,38,.12); --sleep:#6366f1; --sleepbg:rgba(99,102,241,.13); --grey:#64748b; --greybg:rgba(100,116,139,.13);
+  --up:#2C8D70; --upbg:rgba(22,163,74,.12); --warn:#C98116; --warnbg:rgba(217,119,6,.13);
+  --down:#D4442E; --downbg:rgba(220,38,38,.12); --sleep:#7C88D8; --sleepbg:rgba(99,102,241,.13); --grey:#4F5AA0; --greybg:rgba(100,116,139,.13);
 }
 @media (prefers-color-scheme: dark){:root{
-  --bg:#0b1020; --bg2:#141b33; --ink:#e7ecf7; --soft:#97a3bd; --glass:rgba(23,30,55,.62); --edge:rgba(255,255,255,.08);
+  --bg:#0C0F1F; --bg2:#151932; --ink:#E7E9F7; --soft:#8C94C8; --glass:rgba(23,30,55,.62); --edge:rgba(255,255,255,.08);
   --line:rgba(255,255,255,.07); --shadow:0 10px 40px rgba(0,0,0,.45);
   --upbg:rgba(34,197,94,.16); --warnbg:rgba(245,158,11,.16); --downbg:rgba(239,68,68,.18); --sleepbg:rgba(129,140,248,.18); --greybg:rgba(148,163,184,.14);
-  --up:#22c55e; --warn:#f59e0b; --down:#ef4444; --sleep:#818cf8; --grey:#94a3b8;
+  --up:#38AF8B; --warn:#E6941A; --down:#E06653; --sleep:#97A1E2; --grey:#878FC5;
 }}
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -28,7 +28,7 @@ body{min-height:100vh;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSyste
   padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
 .wrap{max-width:1040px;margin:0 auto}
 header{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
-.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#6366f1,#22d3ee);display:grid;place-items:center;color:#fff;font-weight:800;font-size:.7rem;letter-spacing:-.02em;box-shadow:var(--shadow)}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#7C88D8,#7C88D8);display:grid;place-items:center;color:#FDFCF9;font-weight:800;font-size:.7rem;letter-spacing:-.02em;box-shadow:var(--shadow)}
 header h1{font-size:1.15rem;margin:0;letter-spacing:-.01em}
 header small{display:block;color:var(--soft);font-size:.8rem;font-weight:500}
 header .sp{flex:1}
@@ -70,6 +70,7 @@ footer a{color:inherit}
 @media (max-width:420px){.hero{padding:18px}.hero h2{font-size:1.22rem}.dot{width:44px;height:44px;font-size:1.25rem}.card{padding:16px}}
 @media (prefers-reduced-motion:no-preference){.dot.pulse{animation:p 2.4s ease-in-out infinite}@keyframes p{50%{transform:scale(1.06)}}}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap"><link rel="stylesheet" href="https://chausima.com/type.css?v=1"><script src="https://chausima.com/skicons.js?v=1" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -77,7 +78,7 @@ footer a{color:inherit}
     <div class="logo" aria-hidden="true">HWL</div>
     <div><h1>Status</h1><small>Launchpad · Chausima · HWL Systems</small></div>
     <span class="sp"></span>
-    <button class="refresh" id="refresh" type="button">↻ Check now</button>
+    <button class="refresh" id="refresh" type="button"><svg class="ico-i" viewBox="0 0 24 24" width="1.15em" height="1.15em" style="vertical-align:-.18em;flex:none" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/></svg> Check now</button>
   </header>
 
   <section class="card hero" aria-live="polite">
