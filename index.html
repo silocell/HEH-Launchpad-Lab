@@ -36,7 +36,7 @@ header .sp{flex:1}
   backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6)}
 .card{background:var(--glass);border:1px solid var(--edge);border-radius:24px;box-shadow:var(--shadow);padding:18px 20px;
   backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6)}
-.hero{display:flex;gap:16px;align-items:center;padding:22px}
+.crit .hero{background:linear-gradient(135deg,rgba(220,38,38,.20),rgba(220,38,38,.07));border:1px solid rgba(220,38,38,.55)}.crit .hero h2{color:var(--down)}.crit .dot{background:#D4442E;color:#fff}.crit{--up:var(--down);--upbg:var(--downbg)}.hero{display:flex;gap:16px;align-items:center;padding:22px}
 .dot{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem}
 .hero h2{margin:0;font-size:1.45rem;letter-spacing:-.02em;line-height:1.2}
 .hero p{margin:4px 0 0;color:var(--soft)}
@@ -73,7 +73,7 @@ footer a{color:inherit}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="https://chausima.com/type.css?v=2"><script src="https://chausima.com/skicons.js?v=3" defer></script>
 </head>
 <body>
-<script src="/brand-intro.js?v=5"></script><script>window.BrandIntro&&BrandIntro.play("status")</script>
+<script src="/brand-intro.js?v=5"></script><script>window.BrandIntro&&BrandIntro.play("status",{noLock:true})</script>
 <div class="wrap">
   <header>
     <div class="logo" aria-hidden="true">HWL</div>
@@ -118,7 +118,7 @@ var KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1
 /* School holidays (Hatch End High School 2026-27) - the same list the Launchpad's sleep screen uses (site.js). */
 var HOLS = [["2026-12-18","2027-01-03"],["2027-02-15","2027-02-19"],["2027-03-26","2027-04-11"],["2027-05-03","2027-05-03"],["2027-05-31","2027-06-04"],["2027-07-17","2027-08-31"]];
 var SITES = [["web","Launchpad website","https://civilinitiatives.org/favicon.png"],["chz","chausima.com","https://chausima.com/favicon.ico"]];
-var LABEL = { up:["Working","up"], partly:["Partly working","warn"], down:["Down","down"], asleep:["Asleep","sleep"], lockdown:["Lockdown","down"],
+var LABEL = { up:["Working","up"], partly:["Partly working","warn"], down:["Down","down"], asleep:["Asleep","sleep"], lockdown:["Lockdown","down"], shut:["Shut down","down"],
   restarting:["Restarting","warn"], unknown:["Can't tell","grey"], maint:["Maintenance","warn"] };
 var DESC = { launchpad:"Signing in, your work and settings", ai:"Launchpad AI, HWLAI, the Shop and the Bank", files:"Uploading and showing files and pictures",
   live:"Chat messages and live updates", mail:"mail.chausima.com", suite:"suite.chausima.com", search:"Search results and HWLAI's web search" };
@@ -178,19 +178,21 @@ function check(){
   var health = timed(API + "/hwl-admin/health", {}, 9000).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(j){ j.ms = Date.now() - started; return j; }, function(){ return null; });
   var notice = timed(API + "/rest/v1/site_status?id=eq.1&select=open_now,message", { headers:{ apikey:KEY, Authorization:"Bearer " + KEY } }, 7000)
     .then(function(r){ return r.ok ? r.json() : null; }).then(function(rows){ return rows && rows[0] || null; }, function(){ return null; });
-  Promise.all([health, notice, siteUp(SITES[0][2]), siteUp(SITES[1][2])]).then(function(x){
+  var gate = timed("https://auth.chausima.com/hwl-lock/state.json", { cache:"no-store" }, 5000).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ return !!(j && j.locked); }, function(){ return false; });
+  Promise.all([health, notice, siteUp(SITES[0][2]), siteUp(SITES[1][2]), gate]).then(function(x){
     var h = x[0], st = x[1], ul = $("svc"); ul.textContent = "";
-    ul.appendChild(row(SITES[0][1], "civilinitiatives.org and its apps' pages", x[2]));
-    ul.appendChild(row(SITES[1][1], "Chausima home, search and Account", x[3]));
+    var crit = !!((h && h.lock) || x[4]); document.body.classList.toggle("crit", crit);
+    ul.appendChild(row(SITES[0][1], "civilinitiatives.org and its apps' pages", crit ? "shut" : x[2]));
+    ul.appendChild(row(SITES[1][1], "Chausima home, search and Account", crit ? "shut" : x[3]));
     var states = [];
-    if (h) h.services.forEach(function(s){ var state = s.state === "up" && h.phase === "maint" ? "maint" : s.state; states.push(state); ul.appendChild(row(s.name, DESC[s.id], state)); });
-    else ul.appendChild(row("The server", "Sign-in, AI, Mail, Suite and Search all run here", "down"));
+    if (h) h.services.forEach(function(s){ var state = s.state === "up" && h.phase === "maint" ? "maint" : s.state; if (crit) state = "shut"; states.push(state); ul.appendChild(row(s.name, DESC[s.id], state)); });
+    else ul.appendChild(row("The server", "Sign-in, AI, Mail, Suite and Search all run here", crit ? "shut" : "down"));
     var closed = st && st.open_now === false;
     /* the big summary */
     var dot = $("heroDot"), title, sub, cls, icon;
-    if (!h) { cls = "down"; icon = "✕"; title = "Can't reach the server";
+    if (crit) { cls = "down"; icon = "!"; title = "Critical security error"; sub = (h && h.msg) || "All HWL Systems and Chausima Systems have been shut down as a precaution while it is investigated. Please check back later."; }
+    else if (!h) { cls = "down"; icon = "✕"; title = "Can't reach the server";
       sub = t.phase === "sleep" ? "It's night time, so the server may be asleep or restarting. It's back by 6 am." : "Sign-in, AI, Mail and the Suite may not work. If you're on a school computer, the school's web filter might be blocking the check."; }
-    else if (h.lock) { cls = "down"; icon = "🔒"; title = "Critical security error"; sub = h.msg || "All systems have been shut down as a precaution. Please check back later."; }
     else if (h.restarting) { cls = "warn"; icon = "↻"; title = "Restarting"; sub = "The server is restarting. This usually takes a few minutes."; }
     else if (h.phase === "sleep" || h.phase === "deep") { cls = "sleep"; icon = "☾"; title = "Asleep for the night"; sub = "The Launchpad sleeps at night while the server does its maintenance. Back at 06:00 UTC."; }
     else if (closed) { cls = "warn"; icon = "🛠"; title = "Under maintenance"; sub = st.message || "The Launchpad is being worked on. It'll be back shortly."; }

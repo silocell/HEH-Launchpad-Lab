@@ -236,7 +236,7 @@ var HwlLock = (function () {
   var lockAsked = false;
   function play(kind, opts) {
     opts = opts || {};
-    if (!lockAsked) {   /* lockdown: if the switch is on, the whole page is replaced by the critical security error screen */
+    if (!lockAsked && !opts.noLock) {   /* lockdown: if the switch is on, the whole page is replaced by the critical security error screen */
       lockAsked = true;
       HwlLock.check(function (locked, st) { if (locked) HwlLock.show(); else if (st && st.unlocked) HwlLock.pill(st.left); });
     }
