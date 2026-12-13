@@ -73,7 +73,7 @@ footer a{color:inherit}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="https://chausima.com/type.css?v=2"><script src="https://chausima.com/skicons.js?v=3" defer></script>
 </head>
 <body>
-<script src="/brand-intro.js?v=3"></script><script>window.BrandIntro&&BrandIntro.play("status")</script>
+<script src="/brand-intro.js?v=5"></script><script>window.BrandIntro&&BrandIntro.play("status")</script>
 <div class="wrap">
   <header>
     <div class="logo" aria-hidden="true">HWL</div>
@@ -190,7 +190,7 @@ function check(){
     var dot = $("heroDot"), title, sub, cls, icon;
     if (!h) { cls = "down"; icon = "✕"; title = "Can't reach the server";
       sub = t.phase === "sleep" ? "It's night time, so the server may be asleep or restarting. It's back by 6 am." : "Sign-in, AI, Mail and the Suite may not work. If you're on a school computer, the school's web filter might be blocking the check."; }
-    else if (h.lock) { cls = "down"; icon = "🔒"; title = "Lockdown is on"; sub = h.msg || "The Launchpad is closed for safety. It will be back soon."; }
+    else if (h.lock) { cls = "down"; icon = "🔒"; title = "Critical security error"; sub = h.msg || "All systems have been shut down as a precaution. Please check back later."; }
     else if (h.restarting) { cls = "warn"; icon = "↻"; title = "Restarting"; sub = "The server is restarting. This usually takes a few minutes."; }
     else if (h.phase === "sleep" || h.phase === "deep") { cls = "sleep"; icon = "☾"; title = "Asleep for the night"; sub = "The Launchpad sleeps at night while the server does its maintenance. Back at 06:00 UTC."; }
     else if (closed) { cls = "warn"; icon = "🛠"; title = "Under maintenance"; sub = st.message || "The Launchpad is being worked on. It'll be back shortly."; }
